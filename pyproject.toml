@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blender-mcp-suite"
+version = "0.1.0"
+description = "Modular MCP server suite for Blender: lazy-loaded tool categories, ground-truth verification, PolyHaven integration"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "iQreu" }]
+requires-python = ">=3.10"
+keywords = ["blender", "mcp", "model-context-protocol", "ai", "3d"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+    "mcp>=1.2.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-timeout>=2.3",
+]
+
+[project.scripts]
+blender-mcp-suite = "blender_mcp_suite.__main__:cli"
+
+[project.urls]
+Homepage = "https://github.com/iQreu/blender-mcp-suite"
+Issues = "https://github.com/iQreu/blender-mcp-suite/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: end-to-end tests requiring a Blender installation",
+]
+addopts = "-m 'not e2e'"
