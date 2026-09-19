@@ -9,6 +9,7 @@ from . import (
     ambientcg,
     animation,
     core,
+    figurine,
     geometry_nodes,
     import_export,
     lighting_camera,
@@ -34,6 +35,7 @@ CATEGORIES = [
     ambientcg.category,
     vision.category,
     transactions.category,
+    figurine.category,
 ]
 
 register_core = core.register_core

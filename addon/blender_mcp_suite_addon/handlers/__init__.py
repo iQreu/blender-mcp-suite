@@ -7,6 +7,8 @@ All handlers run on Blender's main thread via the executor.
 from . import (
     animation,
     core,
+    figurine,
+    figurine_print,
     geonodes,
     io,
     lighting,
@@ -95,4 +97,11 @@ COMMAND_REGISTRY = {
     "transaction_state": transaction.transaction_state,
     "transaction_commit": transaction.transaction_commit,
     "transaction_rollback": transaction.transaction_rollback,
+    # figurine
+    "figurine_build": figurine.figurine_build,
+    "figurine_get_spec": figurine.figurine_get_spec,
+    "figurine_render_views": figurine.figurine_render_views,
+    "figurine_attach": figurine.figurine_attach,
+    "figurine_studio": figurine.figurine_studio,
+    "figurine_print_prep": figurine_print.figurine_print_prep,
 }

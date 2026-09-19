@@ -7,7 +7,7 @@ Start/stop it from the 3D viewport sidebar (N-panel, "MCP" tab).
 bl_info = {
     "name": "Blender MCP Suite",
     "author": "iQreu",
-    "version": (0, 2, 0),
+    "version": (0, 3, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > MCP",
     "description": "MCP bridge: control Blender from AI assistants (Claude, Cursor, ...)",
