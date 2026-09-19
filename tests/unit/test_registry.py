@@ -45,6 +45,6 @@ def test_real_categories_have_unique_tools():
     from blender_mcp_suite.tools import all_categories
 
     categories = all_categories()
-    assert len(categories) == 9
+    assert len(categories) == 12
     all_tools = [t for c in categories for t in c.tool_names]
-    assert len(all_tools) == len(set(all_tools)) == 46
+    assert len(all_tools) == len(set(all_tools)) == 52

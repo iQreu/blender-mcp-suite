@@ -1,6 +1,6 @@
 # blender-mcp-suite
 
-**Modular MCP server for Blender** — control Blender from Claude, Cursor, VS Code or any MCP client with 61 tools across 9 lazy-loaded categories, deterministic ground-truth verification, and PolyHaven asset integration.
+**Modular MCP server for Blender** — control Blender from Claude, Cursor, VS Code or any MCP client with 67 tools across 12 lazy-loaded categories, deterministic ground-truth verification, transactional undo-safe editing, multi-angle visual inspection, and free asset integrations (PolyHaven, ambientCG).
 
 Built by combining the best ideas from the Blender MCP ecosystem into one coherent, tested suite (see [Prior art](#prior-art--acknowledgements)).
 
@@ -8,11 +8,14 @@ Built by combining the best ideas from the Blender MCP ecosystem into one cohere
 
 - **Lazy-loaded tool categories** — the LLM sees only 15 core tools at startup; it enables `mesh_edit`, `materials`, `animation`, `geometry_nodes`, `render`, `polyhaven`, ... on demand via `enable_tools`. Keeps the model's context small without sacrificing power. `--eager` flag registers everything upfront for clients without `tools/list_changed` support.
 - **Ground-truth verification** — `scene_measure` (distances, surface gaps, bounding boxes, mesh stats) and `scene_assert` (transforms, materials, modifiers, bounds) let the model *verify* its work deterministically instead of guessing from renders.
+- **Transactional editing** — `transaction` snapshots the scene, lets the model edit, shows a dry-run diff, and commits or rolls back atomically. Failed experiments can never wreck your scene.
+- **Visual inspection** — `render_turntable` returns multi-angle renders as a series of images; `inspect_visual` pairs them with measured facts (interpenetrations, floating objects, missing materials) so vision and measurement reinforce each other.
+- **Blender 5.x ready** — a version-keyed compatibility layer covers the 5.0–5.2 API breaks (slotted actions, RNA modifier inputs, engine ids) while keeping 4.2–4.5 LTS behavior unchanged; addon and server handshake on a protocol version at connect.
 - **Viewport screenshots & renders returned as images** — the model sees the scene; headless Blender gets a fast Workbench-render fallback.
 - **Thread-safe by construction** — the addon's socket threads never touch `bpy`; every command is dispatched to Blender's main thread through a queue drained by `bpy.app.timers`, with timeouts that can't crash Blender.
 - **Reliable wire protocol** — length-prefixed JSON frames over TCP handle megabyte-scale image payloads deterministically, with automatic reconnection.
 - **PolyHaven integration** — search and download free CC0 HDRIs (auto world setup), PBR texture sets (auto material wiring) and models (auto import). No API key. Downloads run in the server process, not inside Blender.
-- **Portmanteau tools** — one tool covers a family of operations via an `op`/`type` parameter, so 61 tools cover a surface that would otherwise take 150+.
+- **Portmanteau tools** — one tool covers a family of operations via an `op`/`type` parameter, so 67 tools cover a surface that would otherwise take 160+.
 
 ## Requirements
 
@@ -81,7 +84,7 @@ Environment variables: `BLENDER_MCP_HOST`, `BLENDER_MCP_PORT`, `BLENDER_MCP_EAGE
 | `execute_code` | arbitrary Python escape hatch (disableable) |
 | `enable_tools`, `list_tool_categories` | lazy loading control |
 
-### Lazy categories (46 tools)
+### Lazy categories (52 tools)
 
 | Category | Tools |
 |---|---|
@@ -94,6 +97,9 @@ Environment variables: `BLENDER_MCP_HOST`, `BLENDER_MCP_PORT`, `BLENDER_MCP_EAGE
 | `lighting_camera` (5) | lights, cameras, auto-frame objects, world color/HDRI, depth of field |
 | `import_export` (3) | import (obj/fbx/gltf/stl/usd/ply), export, append from .blend |
 | `polyhaven` (4) | search, HDRI download (auto world), texture download (auto material), model download (auto import) |
+| `ambientcg` (3) | search, CC0 PBR texture sets (auto material), HDRIs (auto world) — no API key |
+| `vision` (2) | multi-angle turntable renders, render-and-critique with measured facts (overlaps, below-ground, missing materials) |
+| `transactions` (1) | undo-safe editing: snapshot, dry-run diff, commit or bulletproof rollback |
 
 ## Example session
 

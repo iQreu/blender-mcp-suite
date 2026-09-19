@@ -28,10 +28,12 @@ def _object_summary(obj):
 
 def ping(params):
     from .. import bl_info
+    from ..compat import PROTOCOL_VERSION
 
     return {
         "blender_version": bpy.app.version_string,
         "addon_version": ".".join(map(str, bl_info["version"])),
+        "protocol_version": PROTOCOL_VERSION,
         "background": bpy.app.background,
     }
 

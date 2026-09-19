@@ -6,6 +6,7 @@ installs the always-available tool set.
 
 from ..registry import Category
 from . import (
+    ambientcg,
     animation,
     core,
     geometry_nodes,
@@ -16,6 +17,8 @@ from . import (
     modifiers,
     polyhaven,
     render,
+    transactions,
+    vision,
 )
 
 CATEGORIES = [
@@ -28,6 +31,9 @@ CATEGORIES = [
     lighting_camera.category,
     import_export.category,
     polyhaven.category,
+    ambientcg.category,
+    vision.category,
+    transactions.category,
 ]
 
 register_core = core.register_core

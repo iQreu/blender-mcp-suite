@@ -15,7 +15,9 @@ from . import (
     modifiers,
     render,
     screenshot,
+    transaction,
     verify,
+    vision,
 )
 
 COMMAND_REGISTRY = {
@@ -85,4 +87,12 @@ COMMAND_REGISTRY = {
     "import_asset": io.import_asset,
     "export_scene": io.export_scene,
     "append_from_blend": io.append_from_blend,
+    # vision
+    "render_turntable": vision.render_turntable,
+    "inspect_visual": vision.inspect_visual,
+    # transactions
+    "transaction_begin": transaction.transaction_begin,
+    "transaction_state": transaction.transaction_state,
+    "transaction_commit": transaction.transaction_commit,
+    "transaction_rollback": transaction.transaction_rollback,
 }

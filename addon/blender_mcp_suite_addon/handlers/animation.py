@@ -2,6 +2,7 @@
 
 import bpy
 
+from ..compat import get_action_fcurves
 from .core import _get_object, _vec
 
 _CHANNELS = ("location", "rotation_euler", "scale")
@@ -74,7 +75,11 @@ def anim_fcurve_edit(params):
     interpolation = params.get("interpolation", "BEZIER")
     easing = params.get("easing", "AUTO")
     edited = 0
-    for fcurve in obj.animation_data.action.fcurves:
+    fcurves = get_action_fcurves(
+        obj.animation_data.action,
+        slot=getattr(obj.animation_data, "action_slot", None),
+    )
+    for fcurve in fcurves:
         if data_path and fcurve.data_path != data_path:
             continue
         for keyframe in fcurve.keyframe_points:
