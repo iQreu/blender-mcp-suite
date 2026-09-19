@@ -2,6 +2,7 @@
 
 import bpy
 
+from ..compat import set_gn_modifier_input
 from .core import _get_object
 
 
@@ -109,7 +110,7 @@ def geonodes_set_input(params):
     value = params["value"]
     if isinstance(value, str) and "Object" in socket.socket_type:
         value = _get_object(value)
-    modifier[socket.identifier] = value
+    set_gn_modifier_input(modifier, socket.identifier, value)
     obj.update_tag()
     bpy.context.view_layer.update()
     return {"object": obj.name, "input": params["input_name"]}

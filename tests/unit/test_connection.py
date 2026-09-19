@@ -8,6 +8,7 @@ import threading
 import pytest
 
 from blender_mcp_suite.connection import (
+    PROTOCOL_VERSION,
     BlenderCommandError,
     BlenderConnection,
     BlenderConnectionError,
@@ -18,7 +19,11 @@ _HEADER = struct.Struct(">I")
 
 
 class FakeAddon:
-    """Minimal stand-in for the Blender-side socket server."""
+    """Minimal stand-in for the Blender-side socket server.
+
+    Answers the first "ping" on each connection itself (the client's
+    protocol handshake) and delegates every later request to `responder`.
+    """
 
     def __init__(self, responder):
         self.responder = responder
@@ -28,6 +33,13 @@ class FakeAddon:
         self.port = self.sock.getsockname()[1]
         threading.Thread(target=self._loop, daemon=True).start()
 
+    def _handshake_response(self, request):
+        return {
+            "id": request["id"],
+            "status": "ok",
+            "result": {"protocol_version": PROTOCOL_VERSION, "addon_version": "0.1.0"},
+        }
+
     def _loop(self):
         while True:
             try:
@@ -36,10 +48,21 @@ class FakeAddon:
                 return
             with client:
                 try:
-                    (length,) = _HEADER.unpack(client.recv(4))
-                    request = json.loads(client.recv(length).decode())
-                    response = self.responder(request)
-                    if response is not None:
+                    first = True
+                    while True:
+                        header = client.recv(4)
+                        if len(header) < 4:
+                            break
+                        (length,) = _HEADER.unpack(header)
+                        request = json.loads(client.recv(length).decode())
+                        if first and request["command"] == "ping":
+                            first = False
+                            client.sendall(encode_frame(self._handshake_response(request)))
+                            continue
+                        first = False
+                        response = self.responder(request)
+                        if response is None:
+                            break  # close without replying -> client sees a reset
                         client.sendall(encode_frame(response))
                 except OSError:
                     pass

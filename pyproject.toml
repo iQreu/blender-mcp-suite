@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blender-mcp-suite"
-version = "0.1.0"
+version = "0.3.0"
 description = "Modular MCP server suite for Blender: lazy-loaded tool categories, ground-truth verification, PolyHaven integration"
 readme = "README.md"
 license = { text = "MIT" }

@@ -6,6 +6,7 @@ import tempfile
 
 import bpy
 
+from ..compat import normalize_engine
 from .core import _get_object
 
 
@@ -13,7 +14,7 @@ def render_settings(params):
     scene = bpy.context.scene
     r = scene.render
     if params.get("engine"):
-        r.engine = params["engine"]
+        r.engine = normalize_engine(params["engine"])
     if params.get("resolution_x"):
         r.resolution_x = params["resolution_x"]
     if params.get("resolution_y"):

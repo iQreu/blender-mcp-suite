@@ -19,6 +19,10 @@ logger = logging.getLogger(__name__)
 _HEADER = struct.Struct(">I")
 MAX_FRAME = 64 * 1024 * 1024  # 64 MiB safety cap
 
+# Version of the server<->addon wire protocol. Must match PROTOCOL_VERSION in
+# addon/blender_mcp_suite_addon/compat.py. Bump both together.
+PROTOCOL_VERSION = 2
+
 
 class BlenderConnectionError(Exception):
     """Could not reach the Blender addon socket server."""
@@ -64,6 +68,7 @@ class BlenderConnection:
         self.host = host or CONFIG.host
         self.port = port or CONFIG.port
         self._sock: socket.socket | None = None
+        self._handshake_done = False
 
     def _connect(self) -> None:
         if self._sock is not None:
@@ -93,6 +98,45 @@ class BlenderConnection:
             except OSError:
                 pass
             self._sock = None
+        self._handshake_done = False
+
+    def _handshake(self) -> None:
+        """Verify protocol compatibility with the addon, once per connection.
+
+        Sends one "ping" over the fresh socket and inspects the reported
+        protocol_version. Socket-level failures propagate to the caller's
+        retry loop; a protocol mismatch raises BlenderConnectionError.
+        """
+        assert self._sock is not None
+        request = {
+            "id": str(uuid.uuid4()),
+            "command": "ping",
+            "params": {},
+            "timeout": 10.0,
+        }
+        self._sock.sendall(encode_frame(request))
+        response = read_frame(self._sock)
+        result = response.get("result") or {}
+        addon_protocol = result.get("protocol_version")
+        if addon_protocol is None:
+            logger.warning(
+                "Blender addon did not report a protocol version - the installed "
+                "addon is older than this server (update the addon zip: run "
+                "scripts/build_addon.py, then scripts/install_addon.py, and "
+                "restart Blender)."
+            )
+        elif addon_protocol != PROTOCOL_VERSION:
+            addon_version = result.get("addon_version", "unknown")
+            self.close()
+            raise BlenderConnectionError(
+                f"Protocol version mismatch: server speaks protocol "
+                f"{PROTOCOL_VERSION} but the Blender addon (version "
+                f"{addon_version}) speaks protocol {addon_protocol}. "
+                "Rebuild and reinstall the addon so both sides match: run "
+                "scripts/build_addon.py, then scripts/install_addon.py, and "
+                "restart Blender."
+            )
+        self._handshake_done = True
 
     def send_command(self, command: str, params: dict | None = None, timeout: float | None = None) -> dict:
         """Send one command and return its result dict.
@@ -113,6 +157,8 @@ class BlenderConnection:
             try:
                 # Socket read deadline slightly above the addon-side execution timeout.
                 self._sock.settimeout(timeout + 10.0)
+                if not self._handshake_done:
+                    self._handshake()
                 self._sock.sendall(encode_frame(request))
                 response = read_frame(self._sock)
                 break
